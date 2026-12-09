@@ -24,6 +24,19 @@ export default async function BookPage({
   const [{ bookId }, query] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) notFound();
+  const { data: membership, error: membershipError } = await supabase
+    .from("book_memberships")
+    .select("role")
+    .eq("book_id", bookId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (membershipError) throw new Error("Book membership could not be loaded.");
+  if (!membership) notFound();
+  const canWrite = ["owner", "author", "editor"].includes(membership.role);
   let book;
   let nodes;
   try {
@@ -63,13 +76,26 @@ export default async function BookPage({
           </Link>
           <div className="book-workspace-title">{book.title}</div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Link className="button" href={`/books/${book.id}/settings`}>
-            Book settings
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link
+            className="button"
+            href={`/books/${book.id}/team${selected?.kind === "chapter" ? `?chapter=${selected.id}` : ""}`}
+          >
+            Team &amp; review
           </Link>
-          <Link className="button primary" href={`/books/${book.id}/publish`}>
-            Cover, interior & publish
-          </Link>
+          {canWrite && (
+            <>
+              <Link className="button" href={`/books/${book.id}/settings`}>
+                Book settings
+              </Link>
+              <Link
+                className="button primary"
+                href={`/books/${book.id}/publish`}
+              >
+                Cover, interior & publish
+              </Link>
+            </>
+          )}
         </div>
       </header>
 
@@ -93,16 +119,18 @@ export default async function BookPage({
               </Link>
             ))}
           </nav>
-          <form action={addChapter} className="add-chapter-form">
-            <input
-              name="title"
-              placeholder="New chapter title"
-              required
-              maxLength={200}
-              aria-label="New chapter title"
-            />
-            <button type="submit">+ Add chapter</button>
-          </form>
+          {canWrite && (
+            <form action={addChapter} className="add-chapter-form">
+              <input
+                name="title"
+                placeholder="New chapter title"
+                required
+                maxLength={200}
+                aria-label="New chapter title"
+              />
+              <button type="submit">+ Add chapter</button>
+            </form>
+          )}
         </aside>
 
         <section className="manuscript-canvas">
@@ -112,13 +140,15 @@ export default async function BookPage({
                 <div className="eyebrow">{selected.kind.replace("_", " ")}</div>
                 <h1>{selected.title || "Untitled"}</h1>
               </div>
-              <ChapterSettings
-                key={`settings-${selected.id}`}
-                nodeId={selected.id}
-                title={selected.title}
-                kind={selected.kind}
-                version={selected.contentVersion}
-              />
+              {canWrite && (
+                <ChapterSettings
+                  key={`settings-${selected.id}`}
+                  nodeId={selected.id}
+                  title={selected.title}
+                  kind={selected.kind}
+                  version={selected.contentVersion}
+                />
+              )}
               <ChapterEditor
                 key={`${selected.id}-${selected.contentVersion}`}
                 nodeId={selected.id}
@@ -127,13 +157,15 @@ export default async function BookPage({
                 sources={sources}
                 initialContent={selected.content}
                 initialVersion={selected.contentVersion}
+                readOnly={!canWrite}
               />
-              <SourceLibrary bookId={book.id} sources={sources} />
+              {canWrite && <SourceLibrary bookId={book.id} sources={sources} />}
               <HistoryPanel
                 key={`history-${selected.id}`}
                 nodeId={selected.id}
                 current={selected.content}
                 currentVersion={selected.contentVersion}
+                readOnly={!canWrite}
               />
             </>
           ) : (
