@@ -14,3 +14,4 @@ for migration in supabase/migrations/*.sql; do
   docker exec -i "$container" psql -U postgres -d "$database" -v ON_ERROR_STOP=1 < "$migration"
 done
 docker exec -i "$container" psql -U postgres -d "$database" -v ON_ERROR_STOP=1 < supabase/tests/publishing.sql
+docker exec -i "$container" psql -U postgres -d "$database" -v ON_ERROR_STOP=1 < supabase/tests/collaboration.sql

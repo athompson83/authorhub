@@ -20,6 +20,14 @@ export default async function AccountPage() {
     <section style={{ maxWidth: 700 }}>
       <h2>Account settings</h2>
       <p>{user.email}</p>
+      <h3>AuthorHub account ID</h3>
+      <p>
+        Give this ID privately to a book owner who needs to add you as a
+        reviewer. It is not a password.
+      </p>
+      <p>
+        <code style={{ overflowWrap: "anywhere" }}>{user.id}</code>
+      </p>
       <p>
         Export your work from each book’s Release tab before deleting it. A
         release backup can be imported into a new editable book from your

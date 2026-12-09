@@ -26,10 +26,12 @@ export function HistoryPanel({
   nodeId,
   current,
   currentVersion,
+  readOnly = false,
 }: {
   nodeId: string;
   current: ManuscriptDocument;
   currentVersion: number;
+  readOnly?: boolean;
 }) {
   const [revisions, setRevisions] = useState<Omit<Revision, "content">[]>([]),
     [snapshots, setSnapshots] = useState<Snapshot[]>([]),
@@ -134,25 +136,28 @@ export function HistoryPanel({
     <section className="history-panel">
       <h2>Version history</h2>
       <p className="muted">
-        Every saved revision is retained. Restore creates a new version. Save
-        the editor before taking a snapshot or restoring.
+        {readOnly
+          ? "Compare saved revisions without changing the draft."
+          : "Every saved revision is retained. Restore creates a new version. Save the editor before taking a snapshot or restoring."}
       </p>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const form = event.currentTarget;
-          const name = new FormData(form).get("name");
-          void act({ action: "snapshot", name });
-        }}
-      >
-        <label>
-          Snapshot name
-          <input name="name" required maxLength={200} />
-        </label>
-        <button className="button" disabled={busy}>
-          Save snapshot
-        </button>
-      </form>
+      {!readOnly && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const name = new FormData(form).get("name");
+            void act({ action: "snapshot", name });
+          }}
+        >
+          <label>
+            Snapshot name
+            <input name="name" required maxLength={200} />
+          </label>
+          <button className="button" disabled={busy}>
+            Save snapshot
+          </button>
+        </form>
+      )}
       <p role="status">{message}</p>
       <button
         type="button"
@@ -208,29 +213,33 @@ export function HistoryPanel({
               <pre>{plain(saved.content)}</pre>
             </div>
           </div>
-          <label>
-            <input type="checkbox" required form="restore-revision" /> I have
-            saved my draft and want to restore this version.
-          </label>
-          <form
-            id="restore-revision"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void act({
-                action: "restore",
-                revisionId: selected.id,
-                source: selected.source ?? "revision",
-                version: saved.version,
-              });
-            }}
-          >
-            <button
-              className="button"
-              disabled={busy || selected.version === saved.version}
-            >
-              Restore as new version
-            </button>
-          </form>
+          {!readOnly && (
+            <>
+              <label>
+                <input type="checkbox" required form="restore-revision" /> I
+                have saved my draft and want to restore this version.
+              </label>
+              <form
+                id="restore-revision"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void act({
+                    action: "restore",
+                    revisionId: selected.id,
+                    source: selected.source ?? "revision",
+                    version: saved.version,
+                  });
+                }}
+              >
+                <button
+                  className="button"
+                  disabled={busy || selected.version === saved.version}
+                >
+                  Restore as new version
+                </button>
+              </form>
+            </>
+          )}
         </>
       )}
     </section>

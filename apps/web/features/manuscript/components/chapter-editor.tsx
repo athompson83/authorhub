@@ -100,6 +100,7 @@ export function ChapterEditor({
   sources,
   initialContent,
   initialVersion,
+  readOnly = false,
 }: {
   nodeId: string;
   bookId: string;
@@ -107,6 +108,7 @@ export function ChapterEditor({
   sources: BookSource[];
   initialContent: ManuscriptDocument;
   initialVersion: number;
+  readOnly?: boolean;
 }) {
   const [sourceId, setSourceId] = useState(sources[0]?.id ?? "");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -154,6 +156,7 @@ export function ChapterEditor({
     );
   const editor = useEditor({
     immediatelyRender: false,
+    editable: !readOnly,
     extensions: [
       StarterKit.configure({
         horizontalRule: false,
@@ -205,6 +208,7 @@ export function ChapterEditor({
         katexOptions: { throwOnError: false, trust: false },
         inlineOptions: {
           onClick: (node, pos) => {
+            if (readOnly) return;
             const latex = window.prompt(
               "Edit equation (LaTeX)",
               String(node.attrs.latex),
@@ -215,6 +219,7 @@ export function ChapterEditor({
         },
         blockOptions: {
           onClick: (node, pos) => {
+            if (readOnly) return;
             const latex = window.prompt(
               "Edit equation (LaTeX)",
               String(node.attrs.latex),
@@ -230,6 +235,7 @@ export function ChapterEditor({
     editorProps: {
       transformPasted: reidentifyPaste,
       handleClickOn(view, _pos, node, nodePos) {
+        if (readOnly) return false;
         if (node.type.name !== "footnote" && node.type.name !== "citation")
           return false;
         const field = node.type.name === "footnote" ? "text" : "locator";
@@ -250,10 +256,14 @@ export function ChapterEditor({
         class: "manuscript-editor",
         role: "textbox",
         "aria-multiline": "true",
-        "aria-label": "Chapter manuscript editor",
+        "aria-readonly": String(readOnly),
+        "aria-label": readOnly
+          ? "Read-only chapter manuscript"
+          : "Chapter manuscript editor",
       },
     },
     onUpdate({ editor }) {
+      if (readOnly) return;
       const json = editor.getJSON();
       queue.current!.enqueue(
         ensureStableBlockIds({
@@ -267,6 +277,7 @@ export function ChapterEditor({
     },
   });
   useEffect(() => {
+    if (readOnly) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
       if (queue.current?.dirty) {
         event.preventDefault();
@@ -300,8 +311,14 @@ export function ChapterEditor({
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", navigation, true);
     };
-  }, []);
+  }, [readOnly]);
   if (!editor) return <div className="editor-loading">Loading editor…</div>;
+  if (readOnly)
+    return (
+      <div className="editor-frame">
+        <EditorContent editor={editor} />
+      </div>
+    );
   return (
     <div className="editor-frame">
       <div

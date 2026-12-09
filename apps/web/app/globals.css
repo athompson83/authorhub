@@ -148,3 +148,24 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .library-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);gap:22px;align-items:start}@media(max-width:800px){.library-layout{grid-template-columns:1fr}}
 .source-form{display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important}.source-form label{display:grid;min-width:0}.source-form textarea,.source-form input,.history-panel select{width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;font:inherit}.academic-note,.academic-citation{color:var(--accent);background:#e9eee9;padding:0 3px;cursor:pointer}.tiptap-mathematics-render{cursor:pointer}.editor-toolbar select{max-width:160px;font:12px system-ui;padding:5px}@media(max-width:600px){.source-form{grid-template-columns:1fr}}
 .library-filters{display:flex;gap:18px;margin:14px 0;font-size:13px;color:var(--accent)}.book-card .meta-row{margin-top:20px}
+
+.collaboration-page { max-width: 1180px; margin: 0 auto; }
+.collaboration-page > h1 { margin-bottom: 0; }
+.collaboration-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; }
+.collaboration-side { display: grid; gap: 16px; align-content: start; }
+.collaboration-card { padding: 18px; overflow-wrap: anywhere; }
+.collaboration-card h2 { margin-top: 0; }
+.collaboration-form { display: grid; gap: 12px; margin-block: 14px; }
+.collaboration-form label { display: grid; gap: 6px; }
+.collaboration-form input:not([type="checkbox"]), .collaboration-form select, .collaboration-form textarea { width: 100%; min-width: 0; }
+.collaboration-form .collaboration-checkbox { display: flex; gap: 8px; align-items: baseline; }
+.collaboration-form .button { justify-self: start; text-align: left; }
+.collaboration-notice { margin: 0; font-weight: 600; }
+.collaboration-chapters { display: grid; gap: 6px; max-height: 270px; overflow: auto; padding: 4px; }
+.collaboration-chapters a { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 9px; border: 1px solid var(--border); border-radius: 8px; }
+.collaboration-chapters a[aria-current] { outline: 2px solid currentColor; outline-offset: 1px; }
+.collaboration-timeline, .collaboration-roster { margin: 0; padding: 0; list-style: none; }
+.collaboration-timeline li, .collaboration-roster li { border-top: 1px solid var(--border); padding-block: 10px; }
+.collaboration-timeline li p, .collaboration-roster li p { margin-block: 6px; white-space: pre-wrap; }
+.collaboration-photo { display: block; object-fit: cover; border-radius: 50%; margin-bottom: 5px; }
+@media (max-width: 850px) { .collaboration-grid { grid-template-columns: minmax(0, 1fr); } }
